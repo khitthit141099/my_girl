@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffebef;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; 
+            text-align: center;
+            position: relative;
+        }
+
+        #bg-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; 
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            top: -10%;
+            color: #ff4d6d;
+            font-weight: bold;
+            opacity: 0.7;
+            animation: fall linear forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(20deg); opacity: 0; }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1; 
+            background: white;
+            padding: 50px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 135, 0.2);
+            max-width: 400px;
+            width: 80%;
+        }
+
+        h1 {
+            color: #ff4d6d;
+            font-size: 2.2em;
+            margin: 10px 0 30px 0;
+            min-height: 80px; 
+        }
+
+        .gif {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            border-radius: 15px;
+            display: none; 
+            margin-bottom: 20px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 60px;
+            width: 100%;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.3em;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #yes-btn {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            animation: pulse 2s infinite; 
+        }
+
+        #yes-btn:hover {
+            background-color: #ff2a55;
+            transform: scale(1.1);
+        }
+
+        #no-btn {
+            background-color: #f8f9fa;
+            color: #555;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: relative; 
+            border: 2px solid #e9ecef;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio Element updated for .wav support -->
+    <audio id="bg-music" loop>
+        <source src="song.wav" type="audio/wav">
+    </audio>
+
+    <div id="bg-effects"></div>
+
+    <div class="container">
+        <img id="sticker" class="gif" src="" alt="Cute Kiss">
+        
+        <h1 id="questionText">Do you love me? 🥺❤️</h1>
+        
+        <div class="btn-container" id="btn-container">
+            <button id="yes-btn">Yes!</button>
+            <button id="no-btn">No</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Music Logic ---
+        const bgMusic = document.getElementById('bg-music');
+        let musicStarted = false;
+
+        function startMusic() {
+            if (!musicStarted) {
+                bgMusic.volume = 0.5; // Sets volume to 50% so it's not too loud
+                bgMusic.play().catch(error => console.log("Audio play failed until further interaction"));
+                musicStarted = true;
+            }
+        }
+
+        // --- Falling Hearts and Text Logic ---
+        function createParticle() {
+            const effectsContainer = document.getElementById('bg-effects');
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            const types = ['❤️', '💖', 'Miss u', 'Love u', '💕'];
+            particle.innerText = types[Math.floor(Math.random() * types.length)];
+            
+            particle.style.left = Math.random() * 100 + 'vw';
+            
+            const duration = Math.random() * 3 + 3;
+            particle.style.animationDuration = duration + 's'; 
+            
+            const size = Math.random() * 1 + 1.2; 
+            particle.style.fontSize = size + 'em';
+
+            effectsContainer.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, duration * 1000);
+        }
+
+        setInterval(createParticle, 400);
+
+        // --- Button Logic ---
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const questionText = document.getElementById('questionText');
+        const sticker = document.getElementById('sticker');
+        
+        let noClickCount = 0;
+
+        noBtn.addEventListener('click', function(e) {
+            startMusic(); 
+            noClickCount++;
+
+            if (noClickCount === 1) {
+                questionText.innerHTML = "Don't do it like this? 🥺";
+            } 
+            else if (noClickCount === 2) {
+                questionText.innerHTML = "You are breaking my heart 💔";
+            }
+            else if (noClickCount === 3) {
+                questionText.innerHTML = "I am crying 😭";
+            }
+            else if (noClickCount === 4) {
+                questionText.innerHTML = "Why????? 😿";
+            }
+            else if (noClickCount >= 5) {
+                questionText.innerHTML = "Please just say yes! 😭❤️";
+                moveButton();
+            }
+        });
+
+        function moveButton() {
+            noBtn.style.position = 'fixed';
+            
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            
+            const randomX = Math.floor(Math.random() * (windowWidth - btnWidth));
+            const randomY = Math.floor(Math.random() * (windowHeight - btnHeight));
+            
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        }
+
+        noBtn.addEventListener('mouseover', function() {
+            if (noClickCount >= 5) {
+                moveButton();
+            }
+        });
+
+        noBtn.addEventListener('touchstart', function(e) {
+            if (noClickCount >= 5) {
+                e.preventDefault(); 
+                moveButton();
+            }
+        });
+
+        yesBtn.addEventListener('click', function() {
+            startMusic(); 
+            questionText.innerHTML = "I knew it! I love you too! ❤️🥰😘";
+            
+            sticker.src = "https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif"; 
+            sticker.style.display = 'block';
+            
+            noBtn.style.display = 'none';
+            yesBtn.style.animation = 'none';
+            yesBtn.style.transform = 'scale(1.2)';
+            yesBtn.innerHTML = "Forever & Always 💖";
+            yesBtn.style.marginTop = '15px';
+        });
+    </script>
+</body>
+</html>
